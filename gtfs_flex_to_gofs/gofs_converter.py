@@ -40,6 +40,14 @@ def save_files_single_folder(files, filepath, ttl, creation_timestamp):
         file.save(filepath, ttl, GOFS_VERSION, creation_timestamp)
 
 
+def route_folder_name(route_id):
+    # route_id comes from the feed: keep it to one path component so it can't leave the output dir
+    name = str(route_id).replace('/', '_').replace('\\', '_').replace('\0', '_')
+    if name in ('', '.', '..'):
+        return name.replace('.', '_') or '_'
+    return name
+
+
 def save_files_one_folder_per_route(files, filepath, ttl, creation_timestamp):
     # Grab unique route id
     routes = set()
@@ -48,7 +56,7 @@ def save_files_one_folder_per_route(files, filepath, ttl, creation_timestamp):
 
     # For each route, save a gofs folder
     for route_id in routes:
-        route_folder = Path(filepath / route_id)
+        route_folder = Path(filepath) / route_folder_name(route_id)
         route_folder.mkdir(parents=True, exist_ok=True)
 
         for filename, file in files.items():
